@@ -78,7 +78,7 @@ def feed():
     if urlsplit(url).scheme != "https":
         raise AppError("フィードには HTTPS または webcal の URL が必要です。")
     try:
-        with with requests.get(url, headers={"Accept": "text/calendar, */*;q=0.1", "User-Agent": "DisCalendarImageBot/1.0"}, timeout=(10, 30), stream=True, allow_redirects=False) as response: timeout=(10, 30), stream=True, allow_redirects=False) as response:
+        with requests.get(url, headers={"Accept": "text/calendar, */*;q=0.1", "User-Agent": "DisCalendarImageBot/1.0"}, timeout=(10, 30), stream=True, allow_redirects=False) as response:
             if response.status_code != 200:
                 raise AppError(f"フィード取得エラー (HTTP {response.status_code})")
             data = bytearray()
