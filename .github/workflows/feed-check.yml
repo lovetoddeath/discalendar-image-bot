@@ -1,0 +1,38 @@
+name: DisCalendar feed check
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check response without logging the URL or calendar
+        env:
+          ICAL_FEED_URL: ${{ secrets.ICAL_FEED_URL }}
+        run: |
+          python - <<'PY'
+          import http.client, os, re
+          from urllib.parse import urlsplit
+
+          def check(label, path):
+              conn = http.client.HTTPSConnection("discalendar.app", timeout=15)
+              try:
+                  conn.request("GET", path, headers={"Accept": "text/calendar, */*;q=0.1", "User-Agent": "DisCalendarImageBot/1.0"})
+                  response = conn.getresponse()
+                  print(f"{label}: HTTP {response.status}; edge challenge: {response.getheader('cf-mitigated') == 'challenge'}; calendar media type: {response.getheader('Content-Type', '').split(';')[0] == 'text/calendar'}", flush=True)
+              except (OSError, http.client.HTTPException, ValueError):
+                  print(f"{label}: connection failed", flush=True)
+              finally:
+                  conn.close()
+
+          value = os.environ.get("ICAL_FEED_URL", "").strip()
+          try:
+              u = urlsplit(value)
+              valid = u.scheme in {"https", "webcal"} and u.netloc == "discalendar.app" and not u.query and not u.fragment and bool(re.fullmatch(r"/feeds/[A-Za-z0-9_-]+\.ics", u.path))
+          except ValueError:
+              valid = False
+          print("Feed URL format: "+ ("expected" if valid else "unexpected"), flush=True)
+          if valid:
+              check("Feed", u.path)
+              check("Public homepage", "/")
+          PY
