@@ -1,0 +1,6 @@
+icalendar>=6,<8
+recurring-ical-events>=3.5,<4
+Pillow>=11,<13
+requests>=2.32.4,<3
+tzdata>=2025.2
+
